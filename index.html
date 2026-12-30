@@ -174,15 +174,16 @@ function renderKpis(){
     <div class="kpi"><span>فواتير مفتوحة</span><b>${o.length}</b></div>
     <div class="kpi"><span>أقدم تأخير</span><b>${oldest} يوم</b></div>
     <div class="kpi"><span>وعود سداد</span><b style="color:var(--ok)">${prom}</b></div>`;
-  $('#today').textContent='آخر تحديث '+localISO(0);
+  $('#today').innerHTML='آخر تحديث <span dir="ltr" style="unicode-bidi:isolate">'+localISO(0)+'</span>';
 }
 function renderAging(){
-  const b=[{t:'1 – 30 يوم',min:1,max:30},{t:'31 – 60 يوم',min:31,max:60},{t:'61 – 90 يوم',min:61,max:90},{t:'أكتر من 90',min:91,max:1e9}];
+  const b=[{t:'1 – 30',min:1,max:30},{t:'31 – 60',min:31,max:60},{t:'61 – 90',min:61,max:90},{t:'+90',min:91,max:1e9}];
   const o=open();
   const max=Math.max(1,...b.map(x=>o.filter(i=>daysLate(i)>=x.min&&daysLate(i)<=x.max).reduce((a,i)=>a+i.amount,0)));
   $('#aging').innerHTML=b.map(x=>{
     const sum=o.filter(i=>daysLate(i)>=x.min&&daysLate(i)<=x.max).reduce((a,i)=>a+i.amount,0);
-    return `<div class="age"><span>${x.t}</span><b>${money(sum)}</b><i style="width:${Math.round(sum/max*100)}%"></i></div>`;
+    const lab=x.t==='+90'?'<span dir="ltr" style="unicode-bidi:isolate">+90</span> يوم':'<span dir="ltr" style="unicode-bidi:isolate">'+x.t+'</span> يوم';
+    return `<div class="age"><span>${lab}</span><b>${money(sum)}</b><i style="width:${Math.round(sum/max*100)}%"></i></div>`;
   }).join('');
   $('#ageHint').textContent=o.length+' فاتورة';
 }
